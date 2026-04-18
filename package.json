@@ -1,0 +1,64 @@
+{
+  "name": "daryff",
+  "version": "1.0.0",
+  "main": "main.js",
+  "description": "DARYFF - Control y grabación con SCRCPY",
+  "author": "DARYFF",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder",
+    "dist": "electron-builder --win nsis --x64"
+  },
+  "devDependencies": {
+    "electron": "^30.5.1",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.daryff.app",
+    "productName": "DARYFF",
+    "copyright": "Copyright © 2026",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "**/*",
+      "!dist/*",
+      "!node_modules/*/{CHANGELOG.md,README.md,README,readme.md}",
+      "!node_modules/*/{test,__tests__,tests,example,examples}",
+      "!node_modules/*.d.ts"
+    ],
+    "extraResources": [
+      {
+        "from": "scrcpy-win64-v3.3.4",
+        "to": "scrcpy-win64-v3.3.4",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "public/assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": false
+    },
+    "asar": false
+  },
+  "nsis": {
+    "oneClick": false,
+    "allowToChangeInstallationDirectory": true,
+    "include": "build/installer.nsh",
+    "installerSidebar": "build/sidebar.bmp",
+    "installerHeader": "build/header.bmp"
+  }
+}

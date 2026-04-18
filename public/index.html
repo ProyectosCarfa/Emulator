@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Nombre Emulador | DARYFF v.1.1.0</title>
+    <!-- ICONOS (FontAwesome) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<!-- CAMBIA LA CLASE DEL BODY:
+     - class="beta-user"   → Muestra mensaje "MODO BETA 2026" en todas las ventanas premium
+     - class="premium-user" → Muestra mensaje "★ ERES PREMIUM ★" en las ventanas premium desbloqueadas
+-->
+
+<body class="premium-user">
+
+    <div class="sidebar">
+        <div class="logo">
+            <img src="assets/logo.png" alt="DragonEmu" class="imagen-logo"
+                onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'%3E%3Cpolygon points=\'50,20 65,45 85,50 70,70 75,90 50,75 25,90 30,70 15,50 35,45\' fill=\'%23cc0000\'/%3E%3C/svg%3E'">
+            <span>DRAGONEMU</span>
+        </div>
+        <div class="version">v2.1.0 | Stable</div>
+        <div class="menu">
+            <a href="#" onclick="cargarSeccion('inicio')"><i class="fa-solid fa-house"></i> <span>Inicio</span></a>
+            <a href="#" onclick="cargarSeccion('video')"><i class="fa-solid fa-photo-film"></i>
+                <span>Video/Audio</span></a>
+            <a href="#" onclick="cargarSeccion('pantalla')"><i class="fa-brands fa-chromecast"></i>
+                <span>Pantalla</span></a>
+            <a href="#" onclick="cargarSeccion('conexion')"><i class="fa-solid fa-wifi"></i> <span>Conexión</span></a>
+            <a href="#" onclick="cargarSeccion('terminal')"><i class="fa-solid fa-terminal"></i>
+                <span>Terminal</span></a>
+            <a href="#" onclick="cargarSeccion('acerca')"><i class="fa-solid fa-circle-info"></i>
+                <span>Acerca</span></a>
+        </div>
+    </div>
+
+    <div class="main" id="contenido">
+        <!-- INICIO - BETA / GRATIS (siempre accesible) -->
+        <div id="inicio" class="seccion activa">
+            <h1><i class="fa-solid fa-gamepad"></i> Panel de Control</h1>
+            <div class="card">
+                <h3> Estado del dispositivo</h3>
+                <p id="estadoTexto"> Verificando conexión...</p>
+                <div id="badgeEstado"></div>
+
+                <button class="btn" onclick="buscarDispositivosRed('adb devices')"><i class="fa-solid fa-search"></i>
+                    Buscar dispositivos</button>
+
+                <button class="btn" onclick="conectarADB()"><i class="fa-solid fa-plug"></i> Conectar ADB</button>
+            </div>
+
+            <div class="card">
+                <h3> Acciones Rápidas</h3>
+
+                <button class="btn" onclick="iniciarConexionCompleta()"><i class="fa-solid fa-play"></i> Iniciar
+                    Conexión + SCRCPY</button>
+
+                <button class="btn btn-danger" onclick="matarScrcpy()"><i class="fa-solid fa-stop"></i> Detener
+                    SCRCPY</button>
+
+                <button class="btn btn-warning" onclick="reiniciarServicioADB()"><i
+                        class="fa-solid fa-rotate-right"></i> Reiniciar ADB Server</button>
+            </div>
+
+            <div class="card">
+                <h3>⚡ Últimos comandos</h3>
+                <div id="logComandos" class="terminal">
+                    <div class="log-line">✅ Sistema listo. Usa los botones para conectar.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIDEO - PREMIUM -->
+        <!-- VIDEO - PREMIUM (Control de ventana y grabación) -->
+        <div id="video" class="seccion">
+            <div class="premium-blocker" id="video-blocker" style="display: none;">
+                <div class="lock-card">
+                    <i class="fa-solid fa-lock"></i>
+                    <h3>Acceso restringido</h3>
+                    <p>Para usar funciones de Video/Audio ingresa la clave:</p>
+                    <input type="password" id="claveVideoInput" placeholder="Clave de acceso" class="clave-input">
+                    <button class="btn" onclick="validarClaveYMostrar('video')">Desbloquear</button>
+                </div>
+            </div>
+            <div class="premium-content" id="video-content" style="display: none;">
+                <div id="badgeVideo" class="premium-badge"></div>
+                <h1><i class="fa-solid fa-photo-film"></i> Control de Ventana y Grabación</h1>
+
+                <!-- Estado de la ventana -->
+                <div class="card">
+                    <h3><i class="fa-solid fa-tv"></i> Estado de la Ventana</h3>
+                    <div id="estadoVentana" class="estado-ventana">
+                        <span id="ventanaStatus"><i class="fa-solid fa-circle-xmark"></i> Sin ventana activa</span>
+                    </div>
+
+                    <!-- PREVIEW DE VENTANA DETECTADA -->
+                    <video id="previewImagen" autoplay muted playsinline
+                        style="width:100%; height:300px; background:black;"></video>
+
+
+                    <button class="btn btn-success" onclick="iniciarScrcpySiEsNecesario()"><i
+                            class="fa-solid fa-play"></i> Iniciar SCRCPY</button>
+
+                    <div class="button-group">
+                        <button class="btn" onclick="detectarVentanaScrcpy()"><i
+                                class="fa-solid fa-magnifying-glass"></i> Detectar ventana SCRCPY</button>
+                        <button class="btn btn-warning" onclick="enfocarVentanaScrcpy()"><i
+                                class="fa-solid fa-arrow-pointer"></i> Enfocar ventana</button>
+                    </div>
+                </div>
+
+                <!-- Controles de grabación -->
+                <div class="card">
+                    <h3><i class="fa-solid fa-record-vinyl"></i> Grabación de Pantalla</h3>
+                    <div class="grid-2cols">
+                        <div>
+                            <label class="input-label">Calidad de grabación</label>
+                            <select id="grabacionCalidad" class="select-premium">
+                                <option value="alta">Alta (1920x1080) - Más peso</option>
+                                <option value="media" selected>Media (1280x720) - Recomendado</option>
+                                <option value="baja">Baja (854x480) - Menos peso</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="input-label">FPS (Frames por segundo)</label>
+                            <select id="grabacionFps" class="select-premium">
+                                <option value="30">30 FPS</option>
+                                <option value="24">24 FPS</option>
+                                <option value="15">15 FPS (Ahorro)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Configuración de rutas -->
+                    <div class="card">
+                        <h3><i class="fa-solid fa-folder-tree"></i> Ubicación de archivos</h3>
+                        <div class="ruta-config">
+                            <div class="ruta-item">
+                                <label><i class="fa-solid fa-camera"></i> Capturas:</label>
+                                <input type="text" id="rutaCapturas" class="ruta-input"
+                                    placeholder="Ej: C:/MisCapturas">
+                                <button class="btn-small" onclick="seleccionarRuta('capturas')"><i
+                                        class="fa-solid fa-folder-open"></i> Examinar</button>
+                            </div>
+                            <div class="ruta-item">
+                                <label><i class="fa-solid fa-video"></i> Grabaciones:</label>
+                                <input type="text" id="rutaGrabaciones" class="ruta-input"
+                                    placeholder="Ej: C:/MisGrabaciones">
+                                <button class="btn-small" onclick="seleccionarRuta('grabaciones')"><i
+                                        class="fa-solid fa-folder-open"></i> Examinar</button>
+                            </div>
+                            <div class="ruta-info" id="rutaInfo">
+                                <i class="fa-solid fa-info-circle"></i>
+                                <span id="rutaActualCapturas">No configurada</span> |
+                                <span id="rutaActualGrabaciones">No configurada</span>
+                            </div>
+                            <div class="button-group">
+                                <button class="btn" onclick="guardarRutas()"><i class="fa-solid fa-floppy-disk"></i>
+                                    Guardar rutas</button>
+                                <button class="btn" onclick="abrirCarpetaActual('capturas')"><i
+                                        class="fa-solid fa-folder-open"></i> Abrir carpeta de capturas</button>
+                                <button class="btn" onclick="abrirCarpetaActual('grabaciones')"><i
+                                        class="fa-solid fa-folder-open"></i> Abrir carpeta de grabaciones</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn" onclick="iniciarGrabacionVentana()"><i class="fa-solid fa-circle"></i>
+                            Iniciar Grabación</button>
+                        <button class="btn btn-danger" onclick="detenerGrabacionVentana()"><i
+                                class="fa-solid fa-stop"></i> Detener Grabación</button>
+                    </div>
+                    <div id="grabacionInfo" class="info-text" style="display: none;">
+                        <i class="fa-solid fa-spinner fa-pulse"></i> Grabando... <span id="tiempoGrabacion">00:00</span>
+                    </div>
+                </div>
+
+                <!-- Captura de pantalla -->
+                <div class="card">
+                    <h3><i class="fa-solid fa-camera"></i> Captura de Pantalla</h3>
+                    <div class="button-group">
+                        <button class="btn" onclick="capturarPantallaVentana()"><i class="fa-solid fa-camera"></i> Tomar
+                            captura</button>
+                        <button class="btn" onclick="abrirCapturas()"><i class="fa-solid fa-folder-open"></i> Ver
+                            capturas</button>
+                    </div>
+                    <div id="capturaPreview" class="captura-preview" style="display: none;">
+                        <img id="capturaImagen" src="" alt="Captura reciente">
+                        <div class="captura-actions">
+                            <button class="btn-small" onclick="guardarCaptura()"><i class="fa-solid fa-download"></i>
+                                Guardar</button>
+                            <button class="btn-small" onclick="copiarCaptura()"><i class="fa-solid fa-copy"></i>
+                                Copiar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Controles de ventana -->
+                <div class="card">
+                    <h3><i class="fa-solid fa-window-maximize"></i> Controles de Ventana</h3>
+                    <div class="button-group">
+                        <button class="btn" onclick="minimizarVentana()"><i class="fa-solid fa-window-minimize"></i>
+                            Minimizar</button>
+                        <button class="btn" onclick="maximizarVentana()"><i class="fa-solid fa-window-maximize"></i>
+                            Maximizar</button>
+                        <button class="btn" onclick="restaurarVentana()"><i class="fa-solid fa-window-restore"></i>
+                            Restaurar</button>
+                        <button class="btn btn-danger" onclick="cerrarVentana()"><i class="fa-solid fa-xmark"></i>
+                            Cerrar ventana</button>
+                    </div>
+                </div>
+
+                <!-- Transmisión de audio -->
+                <div class="card">
+                    <h3><i class="fa-solid fa-headphones"></i> Audio del Dispositivo</h3>
+                    <div class="button-group">
+                        <button class="btn" onclick="iniciarAudioVentana()"><i class="fa-solid fa-volume-high"></i>
+                            Activar audio</button>
+                        <button class="btn btn-warning" onclick="detenerAudioVentana()"><i
+                                class="fa-solid fa-volume-off"></i> Silenciar</button>
+                    </div>
+                    <div class="volume-control">
+                        <i class="fa-solid fa-volume-down"></i>
+                        <input type="range" id="volumenAudio" min="0" max="100" value="75"
+                            onchange="cambiarVolumen(this.value)">
+                        <i class="fa-solid fa-volume-up"></i>
+                        <span id="volumenValor">75%</span>
+                    </div>
+                </div>
+
+                <!-- Información de la sesión -->
+                <div class="card">
+                    <h3><i class="fa-solid fa-chart-simple"></i> Estadísticas de la sesión</h3>
+                    <div class="stats-grid">
+                        <div class="stat-item"><i class="fa-regular fa-clock"></i> <span
+                                id="sesionTiempo">00:00:00</span> <small>Tiempo activo</small></div>
+                        <div class="stat-item"><i class="fa-solid fa-film"></i> <span id="grabacionesCount">0</span>
+                            <small>Grabaciones</small>
+                        </div>
+                        <div class="stat-item"><i class="fa-solid fa-image"></i> <span id="capturasCount">0</span>
+                            <small>Capturas</small>
+                        </div>
+                        <div class="stat-item"><i class="fa-solid fa-chart-line"></i> <span id="fpsActual">--</span>
+                            <small>FPS actual</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANTALLA - PREMIUM -->
+        <div id="pantalla" class="seccion">
+            <div class="premium-blocker" id="pantalla-blocker" style="display: none;">
+                <div class="lock-card">
+                    <i class="fa-solid fa-lock"></i>
+                    <h3>Contenido protegido</h3>
+                    <p>Ingresa la clave para acceder a Pantalla:</p>
+                    <input type="password" id="clavePantallaInput" placeholder="Clave de acceso" class="clave-input">
+                    <button class="btn" onclick="validarClaveYMostrar('pantalla')">Desbloquear</button>
+                    <!-- <p class="clave-ayuda">* Clave temporal: 1234</p> -->
+                </div>
+            </div>
+            <div class="premium-content" id="pantalla-content" style="display: none;">
+                <div id="badgePantalla" class="premium-badge"></div>
+                <h1><i class="fa-brands fa-chromecast"></i> Pantalla y Mirroring</h1>
+                <div class="card">
+                    <h3>Control de pantalla</h3>
+                    <p>Rotación, resolución, mirroring inalámbrico.</p>
+                    <button class="btn" onclick="simularFuncionPremium('Ajustar resolución de pantalla')"><i
+                            class="fa-solid fa-arrows-spin"></i> Rotar pantalla</button>
+                    <button class="btn" onclick="simularFuncionPremium('Refrescar mirroring')"><i
+                            class="fa-solid fa-rotate"></i> Refrescar vista</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONEXIÓN - PREMIUM -->
+        <div id="conexion" class="seccion">
+            <div class="premium-blocker" id="conexion-blocker" style="display: none;">
+                <div class="lock-card">
+                    <i class="fa-solid fa-lock"></i>
+                    <h3>Acceso a red y WiFi</h3>
+                    <p>Clave necesaria para gestionar conexiones avanzadas:</p>
+                    <input type="password" id="claveConexionInput" placeholder="Clave" class="clave-input">
+                    <button class="btn" onclick="validarClaveYMostrar('conexion')">Desbloquear</button>
+                    <!-- <p class="clave-ayuda">* Clave por defecto: 1234</p> -->
+                </div>
+            </div>
+            <div class="premium-content" id="conexion-content" style="display: none;">
+                <div id="badgeConexion" class="premium-badge"></div>
+                <h1><i class="fa-solid fa-wifi"></i> Configuración de Conexión</h1>
+                <div class="card">
+                    <h3>Dispositivos en red</h3>
+                    <button class="btn" onclick="simularFuncionPremium('Escaneo WiFi avanzado')"><i
+                            class="fa-solid fa-radar"></i> Escaneo profundo</button>
+                    <button class="btn" onclick="simularFuncionPremium('Configurar proxy')"><i
+                            class="fa-solid fa-network-wired"></i> Ajustes de red</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TERMINAL - PREMIUM -->
+        <div id="terminal" class="seccion">
+            <div class="premium-blocker" id="terminal-blocker" style="display: none;">
+                <div class="lock-card">
+                    <i class="fa-solid fa-lock"></i>
+                    <h3>Terminal protegida</h3>
+                    <p>Ingresa la clave para comandos avanzados:</p>
+                    <input type="password" id="claveTerminalInput" placeholder="Clave" class="clave-input">
+                    <button class="btn" onclick="validarClaveYMostrar('terminal')">Desbloquear</button>
+                    <!-- <p class="clave-ayuda">* Clave actual: 1234</p> -->
+                </div>
+            </div>
+            <div class="premium-content" id="terminal-content" style="display: none;">
+                <div id="badgeTerminal" class="premium-badge"></div>
+                <h1><i class="fa-solid fa-terminal"></i> Terminal avanzada</h1>
+                <div class="card">
+                    <h3>Comandos personalizados</h3>
+                    <textarea rows="3" placeholder="Ej: adb shell input tap 500 500" class="comando-area"></textarea>
+                    <button class="btn" onclick="simularFuncionPremium('Ejecutar comando en terminal')"><i
+                            class="fa-solid fa-code"></i> Ejecutar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ACERCA -->
+        <div id="acerca" class="seccion">
+            <div id="betaBannerAcerca" style="display: none;" class="beta-message-banner">
+                <i class="fa-solid fa-flask"></i> MODO BETA 2026 - Funcionalidades experimentales activas
+            </div>
+            <h1><i class="fa-solid fa-dragon"></i> Acerca de Nombre Emulador</h1>
+            <div class="card">
+                <h2><i class="fa-solid fa-info-circle"></i> Información General</h2>
+                <p><strong>Nombre:</strong> NombreEmulador - Android Control Suite</p>
+                <p><strong>Versión actual:</strong> 1.1.0 (Stable)</p>
+                <p><strong>Fecha de lanzamiento:</strong> xx de xxxx, 2026</p>
+                <p><strong>Plataforma:</strong> Windows 10/11 (x64)</p>
+                <p><strong>Licencia:</strong> MIT Open Source</p>
+            </div>
+            <div class="card">
+                <h2><i class="fa-solid fa-code-branch"></i> Historial de Versiones</h2>
+                <div class="version-history">
+                    <div class="version-item">
+                        <strong>v2.1.0</strong> - Marzo 2026
+                        <span class="version-badge">Actual</span>
+                        <ul>
+                            <li>✨ Soporte nativo para Android 14</li>
+                            <li>🚀 Mejora en la latencia del mirroring</li>
+                            <li>🐛 Corrección de bugs en conexión WiFi</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <h2><i class="fa-solid fa-users"></i> Equipo de Desarrollo</h2>
+                <div class="team-members">
+                    <div class="member">
+                        <i class="fa-solid fa-crown"></i>
+                        <strong>DaryFF</strong>
+                        <span>Fundador & Desarrollador Principal</span>
+                        <small>Arquitectura del sistema, integración ADB</small>
+                    </div>
+                    <div class="member">
+                        <i class="fa-solid fa-palette"></i>
+                        <strong>KaiZer</strong>
+                        <span>UI/UX Designer</span>
+                        <small>Diseño de interfaz y animaciones</small>
+                    </div>
+                    <div class="member">
+                        <i class="fa-solid fa-bug"></i>
+                        <strong>GhostX</strong>
+                        <span>QA Tester</span>
+                        <small>Control de calidad y pruebas</small>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <h2><i class="fa-solid fa-gears"></i> Funcionalidades Principales</h2>
+                <div class="features-grid">
+                    <div class="feature">
+                        <i class="fa-solid fa-mobile-screen-button"></i>
+                        <span>Control total del dispositivo Android</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fa-solid fa-wifi"></i>
+                        <span>Conexión WiFi/USB automática</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fa-solid fa-video"></i>
+                        <span>Mirroring en tiempo real (60 FPS)</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fa-solid fa-microphone"></i>
+                        <span>Transmisión de audio</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fa-solid fa-keyboard"></i>
+                        <span>Soporte para teclado/mouse</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        <span>Grabación de pantalla</span>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <h2><i class="fa-regular fa-building"></i> Tecnologías Utilizadas</h2>
+                <div class="tech-stack">
+                    <span class="tech-tag">ADB (Android Debug Bridge)</span>
+                    <span class="tech-tag">SCRCPY v2.4</span>
+                    <span class="tech-tag">HTML5 / CSS3</span>
+                    <span class="tech-tag">JavaScript ES6+</span>
+                    <span class="tech-tag">Node.js (Backend)</span>
+                    <span class="tech-tag">Express.js</span>
+                </div>
+            </div>
+            <div class="card">
+                <h2><i class="fa-regular fa-heart"></i> Agradecimientos</h2>
+                <p>A toda la comunidad open source que hizo posible este proyecto, especialmente a los desarrolladores
+                    de SCRCPY y ADB.</p>
+                <p><i class="fa-brands fa-github"></i> <strong>Repositorio:</strong> github.com/DaryFF/DragonEmu</p>
+                <p><i class="fa-regular fa-envelope"></i> <strong>Contacto:</strong> daryff@dragonemu.dev</p>
+                <p><i class="fa-brands fa-discord"></i> <strong>Soporte:</strong> Discord.gg/DragonEmu</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalInicial" class="modal">
+        <div class="modal-content">
+            <div class="logo">
+                <img src="assets/logo.png" alt="DragonEmu"
+                    onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'%3E%3Cpolygon points=\'50,20 65,45 85,50 70,70 75,90 50,75 25,90 30,70 15,50 35,45\' fill=\'%23cc0000\'/%3E%3C/svg%3E'">
+            </div>
+            <h2><strong>DragonEmu</strong> - Bienvenido</h2>
+            <div class="modal-divider"></div>
+            <p><strong>📌 Sigue estos pasos para conectar tu dispositivo:</strong></p>
+            <ul class="steps">
+                <li>Activar "Opciones de desarrollador" en el móvil</li>
+                <li>Activar "Depuración USB" en el móvil</li>
+                <li>Activar conexión inalámbrica en el móvil</li>
+                <li><strong>⚠️ Primera vez:</strong> Conectar por USB obligatoriamente</li>
+            </ul>
+            <div class="modal-divider"></div>
+            <p>🎮 Una vez configurado, podrás controlar tu dispositivo de forma inalámbrica.</p>
+            <button class="btn" onclick="cerrarModal()">
+                🔥 Entendido - Comenzar
+            </button>
+        </div>
+    </div>
+
+    <!-- Mis funciones -->
+    <script src="script.js"></script>
+    <script src="funciones.js"></script>
+</body>
+
+</html>
