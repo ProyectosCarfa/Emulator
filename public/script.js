@@ -285,175 +285,175 @@ window.onload = function () {
 
 
 
-        // ========== FUNCIONES ORIGINALES ==========
-        function cargarSeccion(seccionId) {
-            document.querySelectorAll('.seccion').forEach(sec => sec.classList.remove('activa'));
-            const seccionActiva = document.getElementById(seccionId);
-            if (seccionActiva) seccionActiva.classList.add('activa');
-            agregarLog(`Sección cambiada a: ${seccionId}`);
-        }
+// ========== FUNCIONES ORIGINALES ==========
+function cargarSeccion(seccionId) {
+    document.querySelectorAll('.seccion').forEach(sec => sec.classList.remove('activa'));
+    const seccionActiva = document.getElementById(seccionId);
+    if (seccionActiva) seccionActiva.classList.add('activa');
+    agregarLog(`Sección cambiada a: ${seccionId}`);
+}
 
-        function agregarLog(mensaje) {
-            const logDiv = document.getElementById('logComandos');
-            if (logDiv) {
-                const nuevaLinea = document.createElement('div');
-                nuevaLinea.className = 'log-line';
-                nuevaLinea.innerHTML = `> ${new Date().toLocaleTimeString()} - ${mensaje}`;
-                logDiv.appendChild(nuevaLinea);
-                logDiv.scrollTop = logDiv.scrollHeight;
-            }
-        }
+function agregarLog(mensaje) {
+    const logDiv = document.getElementById('logComandos');
+    if (logDiv) {
+        const nuevaLinea = document.createElement('div');
+        nuevaLinea.className = 'log-line';
+        nuevaLinea.innerHTML = `> ${new Date().toLocaleTimeString()} - ${mensaje}`;
+        logDiv.appendChild(nuevaLinea);
+        logDiv.scrollTop = logDiv.scrollHeight;
+    }
+}
 
-      
 
-        // ========== FUNCIONES PARA MODO BETA Y PREMIUM ==========
-        
-        function mostrarBloqueosPremium() {
-            const seccionesPremium = ['video', 'pantalla', 'conexion', 'terminal'];
-            seccionesPremium.forEach(sec => {
-                const blocker = document.getElementById(`${sec}-blocker`);
-                const content = document.getElementById(`${sec}-content`);
-                if (blocker && content) {
-                    blocker.style.display = 'flex';
-                    content.style.display = 'none';
-                }
-            });
+
+// ========== FUNCIONES PARA MODO BETA Y PREMIUM ==========
+
+function mostrarBloqueosPremium() {
+    const seccionesPremium = ['video', 'pantalla', 'conexion', 'terminal'];
+    seccionesPremium.forEach(sec => {
+        const blocker = document.getElementById(`${sec}-blocker`);
+        const content = document.getElementById(`${sec}-content`);
+        if (blocker && content) {
+            blocker.style.display = 'flex';
+            content.style.display = 'none';
         }
-        
-        function ponerBadgesSegunModo() {
-            const esBeta = document.body.classList.contains('beta-user');
-            const seccionesPremium = ['video', 'pantalla', 'conexion', 'terminal'];
-            
-            seccionesPremium.forEach(sec => {
-                const badgeDiv = document.getElementById(`badge${sec.charAt(0).toUpperCase() + sec.slice(1)}`);
-                if (badgeDiv) {
-                    if (esBeta) {
-                        badgeDiv.innerHTML = '<div class="premium-badge-beta"><i class="fa-solid fa-flask"></i> MODO BETA 2026 - Acceso total</div>';
-                        badgeDiv.style.display = 'block';
-                    } else {
-                        badgeDiv.innerHTML = '<div class="premium-badge-premium"><i class="fa-solid fa-crown"></i> ★ ERES PREMIUM ★</div>';
-                        badgeDiv.style.display = 'block';
-                    }
-                }
-            });
-        }
-        
-        function desbloquearTodoPremium() {
-            const seccionesPremium = ['video', 'pantalla', 'conexion', 'terminal'];
-            seccionesPremium.forEach(sec => {
-                const blocker = document.getElementById(`${sec}-blocker`);
-                const content = document.getElementById(`${sec}-content`);
-                if (blocker && content) {
-                    blocker.style.display = 'none';
-                    content.style.display = 'block';
-                }
-            });
-            ponerBadgesSegunModo();
-            agregarLog("🔓 Todas las secciones premium desbloqueadas");
-        }
-        
-        function validarClaveYMostrar(seccion) {
-            let inputId = '';
-            if (seccion === 'video') inputId = 'claveVideoInput';
-            else if (seccion === 'pantalla') inputId = 'clavePantallaInput';
-            else if (seccion === 'conexion') inputId = 'claveConexionInput';
-            else if (seccion === 'terminal') inputId = 'claveTerminalInput';
-            
-            const inputElement = document.getElementById(inputId);
-            if (!inputElement) return;
-            const claveIngresada = inputElement.value;
-            const claveCorrecta = "DARYFF-X9@vL#72-Qp!zR4mK$-8aT%fZ";
-            
-            if (claveIngresada === claveCorrecta) {
-                const blocker = document.getElementById(`${seccion}-blocker`);
-                const content = document.getElementById(`${seccion}-content`);
-                if (blocker && content) {
-                    blocker.style.display = 'none';
-                    content.style.display = 'block';
-                    agregarLog(`🔓 Sección ${seccion} desbloqueada con clave correcta.`);
-                }
-                localStorage.setItem(`unlocked_${seccion}`, 'true');
-                ponerBadgesSegunModo();
-            } else {
-                alert(`❌ Clave incorrecta. Acceso denegado a ${seccion}.`);
-                agregarLog(`❌ Intento fallido de acceso a ${seccion}`);
-                inputElement.value = '';
-            }
-        }
-        
-        function simularFuncionPremium(accion) {
-            agregarLog(`[Premium] ${accion}`);
-            alert(`⚡ Acción premium: ${accion}\n\n(Simulación - Requiere integración real)`);
-        }
-        
-        function verificarDesbloqueosPrevios() {
-            const seccionesPremium = ['video', 'pantalla', 'conexion', 'terminal'];
-            seccionesPremium.forEach(sec => {
-                if (localStorage.getItem(`unlocked_${sec}`) === 'true') {
-                    const blocker = document.getElementById(`${sec}-blocker`);
-                    const content = document.getElementById(`${sec}-content`);
-                    if (blocker && content) {
-                        blocker.style.display = 'none';
-                        content.style.display = 'block';
-                    }
-                }
-            });
-            ponerBadgesSegunModo();
-        }
-        
-        // ========== INICIALIZACIÓN ==========
-        window.onload = function() {
-            document.getElementById('modalInicial').style.display = 'flex';
-            
-            const esBeta = document.body.classList.contains('beta-user');
-            
+    });
+}
+
+function ponerBadgesSegunModo() {
+    const esBeta = document.body.classList.contains('beta-user');
+    const seccionesPremium = ['video', 'pantalla', 'conexion', 'terminal'];
+
+    seccionesPremium.forEach(sec => {
+        const badgeDiv = document.getElementById(`badge${sec.charAt(0).toUpperCase() + sec.slice(1)}`);
+        if (badgeDiv) {
             if (esBeta) {
-                // MODO BETA
-                agregarLog("🐉 MODO BETA ACTIVADO");
-                
-                const bannerBeta = document.createElement('div');
-                bannerBeta.id = 'betaFloatingMessage';
-                bannerBeta.style.position = 'fixed';
-                bannerBeta.style.bottom = '20px';
-                bannerBeta.style.right = '20px';
-                bannerBeta.style.backgroundColor = '#ff8800';
-                bannerBeta.style.color = '#000';
-                bannerBeta.style.padding = '12px 18px';
-                bannerBeta.style.borderRadius = '30px';
-                bannerBeta.style.fontWeight = 'bold';
-                bannerBeta.style.boxShadow = '0 4px 12px black';
-                bannerBeta.style.zIndex = '9999';
-                bannerBeta.style.fontFamily = 'monospace';
-                bannerBeta.innerHTML = '<i class="fa-solid fa-flask"></i> MODO BETA 2026';
-                document.body.appendChild(bannerBeta);
-                
-                const bannerAcerca = document.getElementById('betaBannerAcerca');
-                if (bannerAcerca) bannerAcerca.style.display = 'inline-flex';
-                
-                desbloquearTodoPremium();
+                badgeDiv.innerHTML = '<div class="premium-badge-beta"><i class="fa-solid fa-flask"></i> MODO BETA 2026 - Acceso total</div>';
+                badgeDiv.style.display = 'block';
             } else {
-                // MODO PREMIUM (con clave)
-                agregarLog("🔒 Modo Premium - requiere clave");
-                const bannerAcerca = document.getElementById('betaBannerAcerca');
-                if (bannerAcerca) bannerAcerca.style.display = 'none';
-                mostrarBloqueosPremium();
-                verificarDesbloqueosPrevios();
+                badgeDiv.innerHTML = '<div class="premium-badge-premium"><i class="fa-solid fa-crown"></i> ★ ERES PREMIUM ★</div>';
+                badgeDiv.style.display = 'block';
             }
-            
-            setTimeout(() => {
-                agregarLog("✅ Sistema listo. Usa los botones para conectar.");
-            }, 500);
-        };
-        
-        window.cargarSeccion = cargarSeccion;
-        window.buscarDispositivosRed = buscarDispositivosRed;
-        window.conectarADB = conectarADB;
-        window.iniciarConexionCompleta = iniciarConexionCompleta;
-        window.matarScrcpy = matarScrcpy;
-        window.reiniciarServicioADB = reiniciarServicioADB;
-        window.cerrarModal = cerrarModal;
-        window.validarClaveYMostrar = validarClaveYMostrar;
-        window.simularFuncionPremium = simularFuncionPremium;
+        }
+    });
+}
+
+function desbloquearTodoPremium() {
+    const seccionesPremium = ['video', 'pantalla', 'conexion', 'terminal'];
+    seccionesPremium.forEach(sec => {
+        const blocker = document.getElementById(`${sec}-blocker`);
+        const content = document.getElementById(`${sec}-content`);
+        if (blocker && content) {
+            blocker.style.display = 'none';
+            content.style.display = 'block';
+        }
+    });
+    ponerBadgesSegunModo();
+    agregarLog("🔓 Todas las secciones premium desbloqueadas");
+}
+
+function validarClaveYMostrar(seccion) {
+    let inputId = '';
+    if (seccion === 'video') inputId = 'claveVideoInput';
+    else if (seccion === 'pantalla') inputId = 'clavePantallaInput';
+    else if (seccion === 'conexion') inputId = 'claveConexionInput';
+    else if (seccion === 'terminal') inputId = 'claveTerminalInput';
+
+    const inputElement = document.getElementById(inputId);
+    if (!inputElement) return;
+    const claveIngresada = inputElement.value;
+    const claveCorrecta = "DARYFF-X9@vL#72-Qp!zR4mK$-8aT%fZ";
+
+    if (claveIngresada === claveCorrecta) {
+        const blocker = document.getElementById(`${seccion}-blocker`);
+        const content = document.getElementById(`${seccion}-content`);
+        if (blocker && content) {
+            blocker.style.display = 'none';
+            content.style.display = 'block';
+            agregarLog(`🔓 Sección ${seccion} desbloqueada con clave correcta.`);
+        }
+        localStorage.setItem(`unlocked_${seccion}`, 'true');
+        ponerBadgesSegunModo();
+    } else {
+        alert(`❌ Clave incorrecta. Acceso denegado a ${seccion}.`);
+        agregarLog(`❌ Intento fallido de acceso a ${seccion}`);
+        inputElement.value = '';
+    }
+}
+
+function simularFuncionPremium(accion) {
+    agregarLog(`[Premium] ${accion}`);
+    alert(`⚡ Acción premium: ${accion}\n\n(Simulación - Requiere integración real)`);
+}
+
+function verificarDesbloqueosPrevios() {
+    const seccionesPremium = ['video', 'pantalla', 'conexion', 'terminal'];
+    seccionesPremium.forEach(sec => {
+        if (localStorage.getItem(`unlocked_${sec}`) === 'true') {
+            const blocker = document.getElementById(`${sec}-blocker`);
+            const content = document.getElementById(`${sec}-content`);
+            if (blocker && content) {
+                blocker.style.display = 'none';
+                content.style.display = 'block';
+            }
+        }
+    });
+    ponerBadgesSegunModo();
+}
+
+// ========== INICIALIZACIÓN ==========
+window.onload = function () {
+    document.getElementById('modalInicial').style.display = 'flex';
+
+    const esBeta = document.body.classList.contains('beta-user');
+
+    if (esBeta) {
+        // MODO BETA
+        agregarLog("🐉 MODO BETA ACTIVADO");
+
+        const bannerBeta = document.createElement('div');
+        bannerBeta.id = 'betaFloatingMessage';
+        bannerBeta.style.position = 'fixed';
+        bannerBeta.style.bottom = '20px';
+        bannerBeta.style.right = '20px';
+        bannerBeta.style.backgroundColor = '#ff8800';
+        bannerBeta.style.color = '#000';
+        bannerBeta.style.padding = '12px 18px';
+        bannerBeta.style.borderRadius = '30px';
+        bannerBeta.style.fontWeight = 'bold';
+        bannerBeta.style.boxShadow = '0 4px 12px black';
+        bannerBeta.style.zIndex = '9999';
+        bannerBeta.style.fontFamily = 'monospace';
+        bannerBeta.innerHTML = '<i class="fa-solid fa-flask"></i> MODO BETA 2026';
+        document.body.appendChild(bannerBeta);
+
+        const bannerAcerca = document.getElementById('betaBannerAcerca');
+        if (bannerAcerca) bannerAcerca.style.display = 'inline-flex';
+
+        desbloquearTodoPremium();
+    } else {
+        // MODO PREMIUM (con clave)
+        agregarLog("🔒 Modo Premium - requiere clave");
+        const bannerAcerca = document.getElementById('betaBannerAcerca');
+        if (bannerAcerca) bannerAcerca.style.display = 'none';
+        mostrarBloqueosPremium();
+        verificarDesbloqueosPrevios();
+    }
+
+    setTimeout(() => {
+        agregarLog("✅ Sistema listo. Usa los botones para conectar.");
+    }, 500);
+};
+
+window.cargarSeccion = cargarSeccion;
+window.buscarDispositivosRed = buscarDispositivosRed;
+window.conectarADB = conectarADB;
+window.iniciarConexionCompleta = iniciarConexionCompleta;
+window.matarScrcpy = matarScrcpy;
+window.reiniciarServicioADB = reiniciarServicioADB;
+window.cerrarModal = cerrarModal;
+window.validarClaveYMostrar = validarClaveYMostrar;
+window.simularFuncionPremium = simularFuncionPremium;
 
 
 // =====================================================================================

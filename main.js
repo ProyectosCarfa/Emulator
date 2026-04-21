@@ -18,8 +18,8 @@ const SCRCPY_DIR = path.join(BASE_PATH, 'scrcpy-win64-v3.3.4');
 
 function crearVentana() {
     ventana = new BrowserWindow({
-        width: 1080,
-        height: 1920,
+        width: 720,
+        height: 900,
         webPreferences: {
             nodeIntegration: true,
             contextIsolation: false

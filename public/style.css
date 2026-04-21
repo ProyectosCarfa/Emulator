@@ -57,8 +57,8 @@ body::before {
 }
 
 .imagen-logo {
-    width: 70px;
-    height: 70px;
+    width: 180px;
+    height: 200px;
     border-radius: 0;
     background: none;
     padding: 0;
@@ -1231,3 +1231,49 @@ h2, h3 {
     opacity: 0;
     transition: opacity 0.3s;
 }
+
+
+
+
+
+/* footer */
+.footer {
+  background: #0f0f0f;
+  padding: 25px 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.social-links {
+  display: flex;
+  gap: 30px;
+}
+
+.icon {
+  width: 30px;
+  height: 30px;
+  fill: white;
+  transition: 0.3s ease;
+  cursor: pointer;
+}
+
+.icon:hover {
+  transform: translateY(-4px) scale(1.15);
+  fill: rgb(255, 189, 0);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* CAPA DE OVERLAY */

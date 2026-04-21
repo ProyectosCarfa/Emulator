@@ -785,3 +785,482 @@ window.onload = () => {
         agregarLog("✅ Sistema listo");
     }, 500);
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const { ipcRenderer } = require('electron');
+const path = require('path');
+const { exec } = require('child_process');
+const fs = require('fs');
+
+// 🔥 CONFIGURACIÓN 4K OPTIMIZADA POR DEFECTO
+const SCRCPY_DIR = path.join(__dirname, 'scrcpy-win64-v3.3.4');
+const SCRCPY_PATH = `"${path.join(SCRCPY_DIR, 'scrcpy.exe')}"`;
+const ADB_PATH = `"${path.join(SCRCPY_DIR, 'adb.exe')}"`;
+
+// Configuración 4K por defecto (máxima calidad)
+const config4KDefecto = {
+    bitrate: "24M",
+    fps: "60",
+    resolucion: "0",
+    codec: "h265",
+    stayAwake: true,
+    turnScreenOff: false,
+    showTouches: false,
+    fullscreen: true,
+    alwaysOnTop: false,
+    windowWidth: 0,
+    windowHeight: 0
+};
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    const logContainer = document.getElementById("logComandos");
+    const estadoTexto = document.getElementById("estadoTexto");
+
+    function agregarLog(texto) {
+        const linea = document.createElement("div");
+        linea.classList.add("log-line");
+        linea.textContent = texto;
+        logContainer.appendChild(linea);
+        logContainer.scrollTop = logContainer.scrollHeight;
+    }
+
+    ipcRenderer.on('log', (event, data) => {
+        agregarLog(data);
+    });
+
+    window.buscarDispositivosRed = () => {
+        agregarLog("🌐 Escaneando red...");
+        ipcRenderer.send('escanear-red');
+
+        ipcRenderer.on('ip-encontrada', (event, ip) => {
+            agregarLog("📡 IP encontrada: " + ip);
+        });
+    };
+
+    // 🚀 INICIAR SCRCPY EN MODO 4K OPTIMIZADO (POR DEFECTO)
+    window.iniciarConexionCompleta = () => {
+        estadoTexto.innerText = "🚀 Iniciando conexión 4K optimizada...";
+        agregarLog("🔥 Ejecutando SCRCPY en modo 4K ULTRA CALIDAD...");
+        
+        
+        exec(`${ADB_PATH} shell wm size`, (error, stdout) => {
+            let resolucionNativa = "";
+            if (stdout && !error) {
+                const match = stdout.match(/Physical size: (\d+x\d+)/);
+                if (match) {
+                    resolucionNativa = match[1];
+                    const [ancho, alto] = resolucionNativa.split('x');
+                    agregarLog(`📱 Dispositivo detectado: ${resolucionNativa}`);
+                    
+                    if (parseInt(ancho) >= 3840) {
+                        config4KDefecto.bitrate = "32M";
+                        agregarLog(`🎬 Modo 4K Ultra activado - Bitrate: 32Mbps`);
+                    } else if (parseInt(ancho) >= 2560) {
+                        config4KDefecto.bitrate = "24M";
+                        agregarLog(`🎬 Modo 2K activado - Bitrate: 24Mbps`);
+                    } else if (parseInt(ancho) >= 1920) {
+                        config4KDefecto.bitrate = "16M";
+                        agregarLog(`🎬 Modo Full HD activado - Bitrate: 16Mbps`);
+                    } else {
+                        config4KDefecto.bitrate = "8M";
+                        agregarLog(`🎬 Modo HD activado - Bitrate: 8Mbps`);
+                    }
+                }
+            }
+            
+            let comando = `${SCRCPY_PATH} --bit-rate ${config4KDefecto.bitrate} --max-fps ${config4KDefecto.fps} --video-codec ${config4KDefecto.codec} --display-buffer=0`;
+            
+            if (config4KDefecto.stayAwake) comando += " --stay-awake";
+            if (config4KDefecto.fullscreen) comando += " --fullscreen";
+            if (config4KDefecto.showTouches) comando += " --show-touches";
+            
+            if (config4KDefecto.resolucion !== "0") {
+                comando += ` --max-size ${config4KDefecto.resolucion}`;
+            }
+            
+            agregarLog(`📝 Comando 4K: ${comando}`);
+            ipcRenderer.send('ejecutar-comando', comando);
+            agregarLog("✅ SCRCPY 4K iniciado - Máxima calidad optimizada");
+        });
+    };
+
+    window.matarScrcpy = () => {
+        agregarLog("🛑 Cerrando scrcpy...");
+        ipcRenderer.send('detener-scrcpy');
+    };
+
+    window.reiniciarServicioADB = () => {
+        agregarLog("🔄 Reiniciando servidor ADB...");
+        ipcRenderer.send('reiniciar-adb');
+    };
+
+    window.conectarADB = () => {
+        agregarLog("🔌 Detectando dispositivo por USB...");
+        agregarLog("📱 Asegúrate de aceptar la depuración en tu celular");
+        ipcRenderer.send('conectar-adb-pro');
+    };
+
+    window.prepararConexionWifi = () => {
+        agregarLog("🔌 Verificando conexión USB...");
+        ipcRenderer.send('preparar-wifi');
+        agregarLog("📡 Activando modo inalámbrico...");
+        agregarLog("📱 Revisa tu celular y acepta la depuración USB si aparece");
+    };
+
+    window.conectarPorIP = () => {
+        const ip = document.getElementById("ipDispositivo").value;
+        if (!ip) {
+            agregarLog("❌ Ingresa una IP válida");
+            return;
+        }
+        agregarLog("🌐 Intentando conectar a: " + ip);
+        ipcRenderer.send('conectar-ip', ip);
+    };
+
+    window.ejecutarComandoPersonalizado = () => {
+        const cmd = document.getElementById("cmdPersonalizado").value;
+        if (!cmd) {
+            agregarLog("❌ Escribe un comando primero");
+            return;
+        }
+        agregarLog("💻 Ejecutando: " + cmd);
+        ipcRenderer.send('ejecutar-comando', cmd);
+    };
+
+    // 🔥 SCRCPY CON OPCIONES (MANTIENE CALIDAD 4K)
+    window.ejecutarScrcpyOpciones = (opciones) => {
+        agregarLog("⚙️ Aplicando nueva configuración manteniendo calidad 4K...");
+        ipcRenderer.send('detener-scrcpy');
+
+        setTimeout(() => {
+            let comandoFinal = `${SCRCPY_PATH} --bit-rate ${config4KDefecto.bitrate} --max-fps ${config4KDefecto.fps} --video-codec ${config4KDefecto.codec} ${opciones}`;
+            ipcRenderer.send('ejecutar-comando', comandoFinal);
+            agregarLog("🚀 SCRCPY 4K reiniciado con nuevas opciones");
+        }, 1200);
+    };
+
+    window.verificarInstalacion = () => {
+        agregarLog("🔍 Verificando herramientas...");
+        ipcRenderer.send('ejecutar-comando', `adb version && ${SCRCPY_PATH} --version`);
+    };
+
+    window.verCalidadActual = () => {
+        agregarLog(`📊 CALIDAD 4K ACTIVA:`);
+        agregarLog(`   📡 Bitrate: ${config4KDefecto.bitrate}`);
+        agregarLog(`   🎬 FPS: ${config4KDefecto.fps}`);
+        agregarLog(`   💻 Codec: ${config4KDefecto.codec.toUpperCase()}`);
+        agregarLog(`   🖥️ Pantalla completa: ${config4KDefecto.fullscreen ? "Sí" : "No"}`);
+        agregarLog(`   🔋 Mantener despierto: ${config4KDefecto.stayAwake ? "Sí" : "No"}`);
+        alert(`📊 CALIDAD 4K OPTIMIZADA\n\nBitrate: ${config4KDefecto.bitrate}\nFPS: ${config4KDefecto.fps}\nCodec: ${config4KDefecto.codec.toUpperCase()}\n\n✅ Máxima calidad sin sacrificar rendimiento`);
+    };
+});
+
+// ========== SECCIONES ==========
+function cargarSeccion(id) {
+    const secciones = document.querySelectorAll(".seccion");
+    secciones.forEach(sec => sec.classList.remove("activa"));
+    const activa = document.getElementById(id);
+    if (activa) activa.classList.add("activa");
+    const links = document.querySelectorAll(".menu a");
+    links.forEach(link => link.classList.remove("active"));
+    if (event && event.target) {
+        event.target.closest("a").classList.add("active");
+    }
+    agregarLog(`📂 Sección cambiada a: ${id}`);
+}
+
+window.onload = () => {
+    cargarSeccion('inicio');
+};
+
+// INFO EXTRA
+window.verMasInfo = () => {
+    agregarLog("📘 ¿Por qué es necesario?");
+    agregarLog("👉 Android requiere autorización inicial por USB por seguridad.");
+    agregarLog("👉 Luego permite conexión inalámbrica (ADB WiFi).");
+    agregarLog("👉 Esto evita accesos no autorizados a tu dispositivo.");
+};
+
+function guardarConfig() {
+    const config = {
+        bitrate: document.getElementById("bitrate")?.value || "16",
+        resolucion: document.getElementById("resolucion")?.value || "1920",
+        fps: document.getElementById("fps")?.value || "60",
+        ancho: document.getElementById("anchoVentana")?.value || "1920",
+        alto: document.getElementById("altoVentana")?.value || "1080",
+        bajaLatencia: document.getElementById("bajaLatencia")?.checked || false,
+        pantallaApagada: document.getElementById("pantallaApagada")?.checked || false,
+        soloVer: document.getElementById("soloVer")?.checked || false,
+        mantenerActivo: document.getElementById("mantenerActivo")?.checked || true
+    };
+    localStorage.setItem("scrcpyConfig", JSON.stringify(config));
+    agregarLog("💾 Configuración guardada");
+}
+
+function cargarConfig() {
+    const config = JSON.parse(localStorage.getItem("scrcpyConfig"));
+    if (!config) {
+        agregarLog("❌ No hay configuración guardada");
+        return;
+    }
+    if (document.getElementById("bitrate")) document.getElementById("bitrate").value = config.bitrate;
+    if (document.getElementById("resolucion")) document.getElementById("resolucion").value = config.resolucion;
+    if (document.getElementById("fps")) document.getElementById("fps").value = config.fps;
+    if (document.getElementById("anchoVentana")) document.getElementById("anchoVentana").value = config.ancho;
+    if (document.getElementById("altoVentana")) document.getElementById("altoVentana").value = config.alto;
+    if (document.getElementById("bajaLatencia")) document.getElementById("bajaLatencia").checked = config.bajaLatencia;
+    if (document.getElementById("pantallaApagada")) document.getElementById("pantallaApagada").checked = config.pantallaApagada;
+    if (document.getElementById("soloVer")) document.getElementById("soloVer").checked = config.soloVer;
+    if (document.getElementById("mantenerActivo")) document.getElementById("mantenerActivo").checked = config.mantenerActivo;
+    agregarLog("🔄 Configuración cargada");
+}
+
+function iniciarConConfig() {
+    const config = JSON.parse(localStorage.getItem("scrcpyConfig"));
+    if (!config) {
+        agregarLog("❌ Primero guarda una configuración");
+        return;
+    }
+    let opciones = `--bit-rate ${Math.max(parseInt(config.bitrate) || 16, 16)}M --max-size ${config.resolucion || 1920} --max-fps ${Math.max(parseInt(config.fps) || 60, 60)} --video-codec h265`;
+    if (config.bajaLatencia) opciones += " --display-buffer=0";
+    if (config.pantallaApagada) opciones += " --turn-screen-off";
+    if (config.soloVer) opciones += " --no-control";
+    if (config.mantenerActivo) opciones += " --stay-awake";
+    agregarLog("🚀 Iniciando SCRCPY 4K con config guardada");
+    ipcRenderer.send('ejecutar-comando', `${SCRCPY_PATH} ${opciones}`);
+}
+
+let configActual = {
+    bitrate: 16,
+    fps: 60,
+    resolution: 1920,
+    stayAwake: true,
+    screenOff: false,
+    showTouches: false,
+    fullscreen: true,
+    alwaysOnTop: false,
+    width: 1920,
+    height: 1080
+};
+
+window.aplicarConfiguracion = () => {
+    let comando = `${SCRCPY_PATH} --bit-rate ${Math.max(configActual.bitrate, 16)}M --max-fps ${Math.max(configActual.fps, 60)} --max-size ${configActual.resolution || 1920} --video-codec h265`;
+    if (configActual.stayAwake) comando += " --stay-awake";
+    if (configActual.screenOff) comando += " --turn-screen-off";
+    if (configActual.showTouches) comando += " --show-touches";
+    if (configActual.fullscreen) comando += " --fullscreen";
+    if (configActual.alwaysOnTop) comando += " --always-on-top";
+    comando += ` --window-width ${configActual.width} --window-height ${configActual.height}`;
+    agregarLog("🚀 Ejecutando SCRCPY 4K con configuración personalizada...");
+    ipcRenderer.send('ejecutar-comando', comando);
+};
+
+window.cerrarModal = () => {
+    const modal = document.getElementById('modalInicial');
+    if (!modal) return;
+    modal.classList.add('closing');
+    setTimeout(() => {
+        modal.style.display = 'none';
+        modal.classList.remove('closing');
+    }, 300);
+};
+
+// ========== FUNCIONES PARA MODO BETA Y PREMIUM ==========
+function mostrarBloqueosPremium() {
+    const seccionesPremium = ['video', 'pantalla', 'conexion', 'terminal'];
+    seccionesPremium.forEach(sec => {
+        const blocker = document.getElementById(`${sec}-blocker`);
+        const content = document.getElementById(`${sec}-content`);
+        if (blocker && content) {
+            blocker.style.display = 'flex';
+            content.style.display = 'none';
+        }
+    });
+}
+
+function ponerBadgesSegunModo() {
+    const esBeta = document.body.classList.contains('beta-user');
+    const seccionesPremium = ['video', 'pantalla', 'conexion', 'terminal'];
+    seccionesPremium.forEach(sec => {
+        const badgeDiv = document.getElementById(`badge${sec.charAt(0).toUpperCase() + sec.slice(1)}`);
+        if (badgeDiv) {
+            if (esBeta) {
+                badgeDiv.innerHTML = '<div class="premium-badge-beta"><i class="fa-solid fa-flask"></i> MODO BETA 2026 - Acceso total</div>';
+                badgeDiv.style.display = 'block';
+            } else {
+                badgeDiv.innerHTML = '<div class="premium-badge-premium"><i class="fa-solid fa-crown"></i> ★ ERES PREMIUM ★</div>';
+                badgeDiv.style.display = 'block';
+            }
+        }
+    });
+}
+
+function desbloquearTodoPremium() {
+    const seccionesPremium = ['video', 'pantalla', 'conexion', 'terminal'];
+    seccionesPremium.forEach(sec => {
+        const blocker = document.getElementById(`${sec}-blocker`);
+        const content = document.getElementById(`${sec}-content`);
+        if (blocker && content) {
+            blocker.style.display = 'none';
+            content.style.display = 'block';
+        }
+    });
+    ponerBadgesSegunModo();
+    agregarLog("🔓 Todas las secciones premium desbloqueadas");
+}
+
+function validarClaveYMostrar(seccion) {
+    let inputId = '';
+    if (seccion === 'video') inputId = 'claveVideoInput';
+    else if (seccion === 'pantalla') inputId = 'clavePantallaInput';
+    else if (seccion === 'conexion') inputId = 'claveConexionInput';
+    else if (seccion === 'terminal') inputId = 'claveTerminalInput';
+    const inputElement = document.getElementById(inputId);
+    if (!inputElement) return;
+    const claveIngresada = inputElement.value;
+    const claveCorrecta = "DARYFF-X9@vL#72-Qp!zR4mK$-8aT%fZ";
+    if (claveIngresada === claveCorrecta) {
+        const blocker = document.getElementById(`${seccion}-blocker`);
+        const content = document.getElementById(`${seccion}-content`);
+        if (blocker && content) {
+            blocker.style.display = 'none';
+            content.style.display = 'block';
+            agregarLog(`🔓 Sección ${seccion} desbloqueada con clave correcta.`);
+        }
+        localStorage.setItem(`unlocked_${seccion}`, 'true');
+        ponerBadgesSegunModo();
+    } else {
+        alert(`❌ Clave incorrecta. Acceso denegado a ${seccion}.`);
+        agregarLog(`❌ Intento fallido de acceso a ${seccion}`);
+        inputElement.value = '';
+    }
+}
+
+function simularFuncionPremium(accion) {
+    agregarLog(`[Premium] ${accion}`);
+    alert(`⚡ Acción premium: ${accion}\n\n(Simulación - Requiere integración real)`);
+}
+
+function verificarDesbloqueosPrevios() {
+    const seccionesPremium = ['video', 'pantalla', 'conexion', 'terminal'];
+    seccionesPremium.forEach(sec => {
+        if (localStorage.getItem(`unlocked_${sec}`) === 'true') {
+            const blocker = document.getElementById(`${sec}-blocker`);
+            const content = document.getElementById(`${sec}-content`);
+            if (blocker && content) {
+                blocker.style.display = 'none';
+                content.style.display = 'block';
+            }
+        }
+    });
+    ponerBadgesSegunModo();
+}
+
+// ========== INICIALIZACIÓN FINAL ==========
+window.addEventListener('load', () => {
+    document.getElementById('modalInicial').style.display = 'flex';
+    const esBeta = document.body.classList.contains('beta-user');
+    if (esBeta) {
+        agregarLog("🐉 MODO BETA ACTIVADO");
+        const bannerBeta = document.createElement('div');
+        bannerBeta.id = 'betaFloatingMessage';
+        bannerBeta.style.position = 'fixed';
+        bannerBeta.style.bottom = '20px';
+        bannerBeta.style.right = '20px';
+        bannerBeta.style.backgroundColor = '#ff8800';
+        bannerBeta.style.color = '#000';
+        bannerBeta.style.padding = '12px 18px';
+        bannerBeta.style.borderRadius = '30px';
+        bannerBeta.style.fontWeight = 'bold';
+        bannerBeta.style.boxShadow = '0 4px 12px black';
+        bannerBeta.style.zIndex = '9999';
+        bannerBeta.style.fontFamily = 'monospace';
+        bannerBeta.innerHTML = '<i class="fa-solid fa-flask"></i> MODO BETA 2026';
+        document.body.appendChild(bannerBeta);
+        const bannerAcerca = document.getElementById('betaBannerAcerca');
+        if (bannerAcerca) bannerAcerca.style.display = 'inline-flex';
+        desbloquearTodoPremium();
+    } else {
+        agregarLog("🔒 Modo Premium - requiere clave");
+        const bannerAcerca = document.getElementById('betaBannerAcerca');
+        if (bannerAcerca) bannerAcerca.style.display = 'none';
+        mostrarBloqueosPremium();
+        verificarDesbloqueosPrevios();
+    }
+    setTimeout(() => {
+        agregarLog("✅ Sistema listo. Usa los botones para conectar.");
+    }, 500);
+});
+
+// Exportar funciones globales
+window.cargarSeccion = cargarSeccion;
+window.buscarDispositivosRed = window.buscarDispositivosRed;
+window.conectarADB = window.conectarADB;
+window.iniciarConexionCompleta = window.iniciarConexionCompleta;
+window.matarScrcpy = window.matarScrcpy;
+window.reiniciarServicioADB = window.reiniciarServicioADB;
+window.cerrarModal = window.cerrarModal;
+window.validarClaveYMostrar = validarClaveYMostrar;
+window.simularFuncionPremium = simularFuncionPremium;
+window.guardarConfig = guardarConfig;
+window.cargarConfig = cargarConfig;
+window.iniciarConConfig = iniciarConConfig;
+window.aplicarConfiguracion = window.aplicarConfiguracion;
+window.verCalidadActual = window.verCalidadActual;
+window.verMasInfo = window.verMasInfo;
