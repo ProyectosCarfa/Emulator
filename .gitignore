@@ -1,1 +1,6 @@
 scrcpy-win64-v3.3.4/
+scrcpy-win64-v3.3.4/
+node_modules/
+dist/
+installer/
+*.exe
